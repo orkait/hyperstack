@@ -37,6 +37,8 @@ try {
         additionalContext: sessionContext,
       },
     });
+  } else if (process.env.ANTIGRAVITY_CONVERSATION_ID) {
+    emit({ injectSteps: [{ systemMessage: { systemMessage: sessionContext } }] });
   } else {
     emit({ additionalContext: sessionContext });
   }
