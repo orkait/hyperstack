@@ -34,6 +34,7 @@ async function runSessionStartHook(envOverrides: Record<string, string | undefin
     additional_context?: string;
     additionalContext?: string;
     hookSpecificOutput?: { additionalContext?: string };
+    injectSteps?: Array<{ systemMessage?: { systemMessage?: string } }>;
   };
 }
 
@@ -92,8 +93,22 @@ test("SessionStart hook emits Cursor-compatible output shape when CURSOR_PLUGIN_
   expect(payload.hookSpecificOutput).toBeUndefined();
 });
 
+test("SessionStart hook emits an Antigravity injected system message when ANTIGRAVITY_CONVERSATION_ID is set", async () => {
+  const payload = await runSessionStartHook({
+    ANTIGRAVITY_CONVERSATION_ID: "test-conversation",
+    CURSOR_PLUGIN_ROOT: undefined,
+    CLAUDE_PLUGIN_ROOT: undefined,
+    COPILOT_CLI: undefined,
+  });
+
+  expect(normalize(payload.injectSteps?.[0]?.systemMessage?.systemMessage ?? "")).toMatch(/compiled runtime bootstrap/);
+  expect(payload.additionalContext).toBeUndefined();
+  expect(payload.additional_context).toBeUndefined();
+});
+
 test("SessionStart hook emits SDK-standard output shape when no platform-specific env is set", async () => {
   const payload = await runSessionStartHook({
+    ANTIGRAVITY_CONVERSATION_ID: undefined,
     CURSOR_PLUGIN_ROOT: undefined,
     CLAUDE_PLUGIN_ROOT: undefined,
     COPILOT_CLI: undefined,
